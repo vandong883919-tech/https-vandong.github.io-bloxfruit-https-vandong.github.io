@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Blox Fruit 3D - Official Admin Edition</title>
+    <style>
+        body { margin: 0; background: #050811; color: white; font-family: 'Segoe UI', sans-serif; overflow: hidden; }
+        #overlay { position: fixed; inset: 0; background: #050811; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; }
+        input { padding: 15px; width: 300px; background: #1e293b; border: 2px solid #ff3232; color: white; border-radius: 8px; text-align: center; font-size: 1.2em; }
+        button { padding: 15px 40px; margin-top: 20px; background: #ff3232; border: none; color: white; font-weight: bold; cursor: pointer; border-radius: 8px; font-size: 1.1em; }
+        #gameUI { position: absolute; top: 20px; left: 20px; pointer-events: none; }
+        #payBtn { position: absolute; bottom: 30px; right: 30px; background: #fbbf24; color: black; pointer-events: auto; padding: 15px 25px; border: none; border-radius: 50px; font-weight: bold; cursor: pointer; display: none; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h1 style="color: #ff3232;">BLOXX 3D ADVENTURE</h1>
+        <input type="text" id="username" placeholder="Nhập tên của sếp...">
+        <button onclick="enterGame()">VÀO GAME NGAY</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+    
+    <div id="gameUI">
+        <h2 id="nameTag"></h2>
+        <p id="stats" style="font-size: 20px;"></p>
+    </div>
+
+    <button id="payBtn" onclick="napTien()">💰 NẠP TIỀN MỞ KHÓA VIP</button>
+
+    <script>
+        let gold = 0, level = 1, isVip = false, playerName = "";
+
+        function enterGame() {
+            playerName = document.getElementById("username").value.trim();
+            if(!playerName) return alert("Nhập tên đi sếp!");
+            
+            // ADMIN HAU33 NHẬN QUYỀN MIỄN PHÍ
+            if(playerName.toLowerCase() === "hau33") {
+                isVip = true;
+            } else {
+                document.getElementById("payBtn").style.display = "block";
+            }
+            
+            document.getElementById("overlay").style.display = 'none';
+            document.getElementById("nameTag").innerText = "Hải tặc: " + playerName + (isVip ? " [ADMIN/VIP]" : " [CẦN NẠP TIỀN]");
+            startEngine();
+        }
+
+        function napTien() {
+            alert("Sếp vui lòng chuyển khoản để mở khóa quyền lợi VIP!");
+            isVip = true;
+            document.getElementById("payBtn").style.display = "none";
+            document.getElementById("nameTag").innerText = "Hải tặc: " + playerName + " [VIP]";
+        }
+
+        function startEngine() {
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+
+            // Logic Auto-Farm
+            setInterval(() => {
+                let speed = isVip ? 100 : 10; // Admin cày nhanh gấp 10
+                gold += speed;
+                if(gold > 10000 * level) level++;
+            }, 1000);
+
+            function render() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                
+                // Vẽ hiệu ứng 3D nền
+                ctx.fillStyle = isVip ? "#1a0f00" : "#050811";
+                ctx.fillRect(0,0,canvas.width, canvas.height);
+                ctx.strokeStyle = isVip ? "#fbbf24" : "#ff3232";
+                for(let i=0; i<canvas.width; i+=50) {
+                    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+                }
+
+                // Cập nhật stats
+                document.getElementById("stats").innerText = 
+                    `💵 Vàng: ${gold.toLocaleString()} | ⭐ Cấp: ${level} | Tốc độ: ${isVip ? "X10" : "X1"}`;
+                
+                requestAnimationFrame(render);
+            }
+            render();
+        }
+    </script>
+</body>
+</html>
